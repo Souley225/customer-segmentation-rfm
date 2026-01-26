@@ -5,7 +5,14 @@
 [![Scikit-learn](https://img.shields.io/badge/Scikit--learn-ML-orange?logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-**Application en ligne**: [customer-segmentation-project-591h.onrender.com](https://customer-segmentation-project-591h.onrender.com/)
+## 🚀 Application en Ligne
+
+| Déploiement | Lien | Description |
+|-------------|------|-------------|
+| **Principal** | [customer-segmentation-project-591h.onrender.com](https://customer-segmentation-project-591h.onrender.com/) | Hébergé sur Render |
+| **Backup** | [segmentation-client.streamlit.app](https://segmentation-client.streamlit.app/) | Hébergé sur Streamlit Cloud |
+
+> **Note:** Render offre 750 heures gratuites par mois. Si l'application principale est indisponible (quota épuisé), utilisez le lien de backup Streamlit Cloud qui reste toujours accessible.
 
 [![Guide](https://img.shields.io/badge/Documentation-Guide_Utilisateur-purple?logo=bookstack&logoColor=white)](GUIDE_UTILISATEUR.md)
 

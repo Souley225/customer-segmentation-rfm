@@ -122,6 +122,7 @@ st.markdown("""
         background: #f0f2f5;
         padding: 0.4rem;
         border-radius: 8px;
+        flex-wrap: wrap;
     }
     
     .stTabs [data-baseweb="tab"] {
@@ -141,6 +142,93 @@ st.markdown("""
     .priority-haute { color: #f77f00; font-weight: 600; }
     .priority-moyenne { color: #4361ee; font-weight: 500; }
     .priority-basse { color: #6c757d; }
+    
+    /* ========== MOBILE RESPONSIVE STYLES ========== */
+    @media (max-width: 768px) {
+        /* Smaller header on mobile */
+        .main-header {
+            font-size: 1.4rem;
+            padding-bottom: 0.3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .section-header {
+            font-size: 1rem;
+            margin: 0.8rem 0 0.5rem 0;
+        }
+        
+        /* Smaller KPI cards */
+        [data-testid="stMetric"] {
+            padding: 0.5rem;
+            border-radius: 8px;
+        }
+        
+        [data-testid="stMetric"] label {
+            font-size: 0.7rem !important;
+        }
+        
+        [data-testid="stMetric"] [data-testid="stMetricValue"] {
+            font-size: 1.1rem !important;
+        }
+        
+        /* Tabs - horizontal scroll on mobile */
+        .stTabs [data-baseweb="tab-list"] {
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            -webkit-overflow-scrolling: touch;
+            padding: 0.3rem;
+        }
+        
+        .stTabs [data-baseweb="tab"] {
+            padding: 0.5rem 0.8rem;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            min-height: 44px; /* Touch-friendly */
+        }
+        
+        /* Alert cards - smaller padding */
+        .alert-card {
+            padding: 0.7rem;
+            font-size: 0.9rem;
+        }
+        
+        /* Insight box - smaller */
+        .insight-box {
+            padding: 0.7rem;
+            font-size: 0.9rem;
+        }
+        
+        /* Tables - allow horizontal scroll */
+        .stDataFrame {
+            overflow-x: auto !important;
+        }
+        
+        /* Reduce padding in main container */
+        .block-container {
+            padding: 1rem 0.5rem !important;
+        }
+        
+        /* Hide sidebar by default on mobile */
+        [data-testid="stSidebar"] {
+            min-width: 0 !important;
+        }
+    }
+    
+    /* Extra small devices (phones in portrait) */
+    @media (max-width: 480px) {
+        .main-header {
+            font-size: 1.2rem;
+        }
+        
+        [data-testid="stMetric"] [data-testid="stMetricValue"] {
+            font-size: 1rem !important;
+        }
+        
+        .stTabs [data-baseweb="tab"] {
+            padding: 0.4rem 0.6rem;
+            font-size: 0.8rem;
+        }
+    }
 </style>
 """, unsafe_allow_html=True)
 

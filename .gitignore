@@ -4,6 +4,7 @@
 .venv/
 venv/
 env/
+.agent
 
 # ===============================
 # Ignorer les fichiers temporaires de Python

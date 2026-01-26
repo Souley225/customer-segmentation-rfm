@@ -1,4 +1,4 @@
-name: Keep Render Alive
+name: Keep Apps Alive
 
 on:
   schedule:
@@ -10,9 +10,19 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Render App
+      - name: Ping Render App (Main)
         run: |
+          echo "Pinging Render (main deployment)..."
           curl -sf https://customer-segmentation-project-591h.onrender.com/ \
+            --max-time 30 \
+            -o /dev/null \
+            -w "Status: %{http_code}\n" \
+            || echo "Ping failed, app may be starting up"
+
+      - name: Ping Streamlit Cloud App (Backup)
+        run: |
+          echo "Pinging Streamlit Cloud (backup deployment)..."
+          curl -sf https://segmentation-client.streamlit.app/ \
             --max-time 30 \
             -o /dev/null \
             -w "Status: %{http_code}\n" \

@@ -19,11 +19,27 @@ jobs:
             -w "Status: %{http_code}\n" \
             || echo "Ping failed, app may be starting up"
 
-      - name: Ping Streamlit Cloud App (Backup)
+      - name: Wake and Ping Streamlit Cloud App (Backup)
         run: |
-          echo "Pinging Streamlit Cloud (backup deployment)..."
+          echo "Waking Streamlit Cloud (backup deployment)..."
+          
+          # Try health endpoint with retries - this wakes the app
+          for i in 1 2 3 4 5; do
+            echo "Attempt $i/5..."
+            
+            # First hit the health endpoint to trigger wake-up
+            curl -s https://segmentation-client.streamlit.app/_stcore/health \
+              --max-time 60 \
+              -o /dev/null && echo "Health check passed!" && break
+            
+            echo "Waiting 30s for app to wake..."
+            sleep 30
+          done
+          
+          # Final verification on main URL
+          echo "Final verification..."
           curl -sf https://segmentation-client.streamlit.app/ \
-            --max-time 30 \
+            --max-time 60 \
             -o /dev/null \
             -w "Status: %{http_code}\n" \
-            || echo "Ping failed, app may be starting up"
+            || echo "App may still be starting"

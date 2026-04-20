@@ -1,17 +1,11 @@
 """
-Module de calcul des métriques
-Calcul des métriques globales et par segment
+Calcul des métriques globales, par segment et des insights business.
 """
 import pandas as pd
 import numpy as np
 
 def compute_global_metrics(df):
-    """
-    Calcul des métriques globales
-
-    Returns:
-        dict: CA, panier_moyen, nb_commandes, top_items
-    """
+    """Retourne CA total, panier moyen, nombre de commandes et top 5 produits."""
     ca_total = df['TotalPrice'].sum()
     nb_commandes = df['InvoiceNo'].nunique()
     panier_moyen = ca_total / nb_commandes if nb_commandes > 0 else 0
@@ -32,17 +26,7 @@ def compute_global_metrics(df):
     }
 
 def compute_segment_metrics(df, rfm, segment):
-    """
-    Calcul des métriques pour un segment spécifique
-
-    Args:
-        df: DataFrame des transactions
-        rfm: DataFrame RFM avec colonne Segment
-        segment: nom du segment
-
-    Returns:
-        dict: CA, panier_moyen, nb_commandes, top_items
-    """
+    """Retourne CA, panier moyen et top produits pour un segment donné."""
     # Récupérer les CustomerID du segment
     segment_customers = rfm[rfm['Segment'] == segment].index.tolist()
 
@@ -75,12 +59,7 @@ def compute_segment_metrics(df, rfm, segment):
     }
 
 def get_all_segments_metrics(df, rfm):
-    """
-    Calcul des métriques pour tous les segments
-
-    Returns:
-        DataFrame avec métriques par segment
-    """
+    """Retourne un DataFrame consolidé avec les métriques de chaque segment."""
     segments = rfm['Segment'].unique()
     metrics_list = []
     ca_total_global = df['TotalPrice'].sum()
@@ -105,12 +84,7 @@ def get_all_segments_metrics(df, rfm):
 
 
 def compute_business_insights(df, rfm):
-    """
-    Calcul des insights business pour les stakeholders
-    
-    Returns:
-        dict: Indicateurs stratégiques
-    """
+    """Calcule les indicateurs clés : concentration CA, clients à risque, rétention."""
     ca_total = df['TotalPrice'].sum()
     nb_clients_total = len(rfm)
     

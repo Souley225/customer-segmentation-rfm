@@ -1,26 +1,20 @@
 """
-Module de recommandations
-Stratégies multiples de recommandation
+Recommandations produits par règles d'association et popularité segment.
 """
 import pandas as pd
 from src.utils import load_config
 
 def get_customer_recommendations(df, rfm, rules, customer_id):
     """
-    Génération des recommandations pour un client avec lift
-
-    Returns:
-        dict: {
-            'history': liste des achats précédents,
-            'recommendations': liste de tuples (produit, lift, source)
-        }
+    Retourne jusqu'à 10 recommandations pour un client.
+    Priorité aux règles d'association (avec lift); complété par les top produits du segment.
     """
     config = load_config()
 
     history = df[df['CustomerID'] == customer_id]['Description'].unique()
     recommendations_with_lift = []
 
-    # 1. Règles d'association avec lift
+    # Recommandations par règles d'association
     if not rules.empty:
         for _, rule in rules.iterrows():
             if set(rule['antecedents']).issubset(history):
@@ -33,7 +27,7 @@ def get_customer_recommendations(df, rfm, rules, customer_id):
                             'source': 'Association'
                         })
 
-    # 2. Recommandations par segment (sans lift car basé sur popularité)
+    # Compléter avec les top produits du même segment
     segment = rfm.loc[customer_id, 'Segment']
     segment_customers = rfm[rfm['Segment'] == segment].index
     segment_sales = (df[df['CustomerID'].isin(segment_customers)]
@@ -42,16 +36,15 @@ def get_customer_recommendations(df, rfm, rules, customer_id):
 
     for product in segment_sales.head(config['recommendations']['top_n_segment']).index:
         if product not in history:
-            # Vérifier si déjà dans les recommandations
             if not any(r['produit'] == product for r in recommendations_with_lift):
                 recommendations_with_lift.append({
                     'produit': product,
-                    'lift': None,  # Pas de lift pour recommandations segment
+                    'lift': None,
                     'confidence': None,
                     'source': 'Segment'
                 })
 
-    # Trier par lift (les None à la fin)
+    # lift None = recommandation segment, placée en dernier
     recommendations_with_lift.sort(
         key=lambda x: (x['lift'] is None, -x['lift'] if x['lift'] else 0),
         reverse=False
@@ -59,5 +52,5 @@ def get_customer_recommendations(df, rfm, rules, customer_id):
 
     return {
         'history': list(history),
-        'recommendations': recommendations_with_lift[:10]  # Top 10
+        'recommendations': recommendations_with_lift[:10]
     }

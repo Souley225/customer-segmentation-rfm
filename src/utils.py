@@ -1,22 +1,18 @@
 """
-Module utilitaire
-Fonctions helpers communes
+Utilitaires partagés entre les modules.
 """
 import pandas as pd
 import yaml
+
 def load_config():
-    """Chargement de la configuration YAML"""
     with open('config/config.yaml', 'r') as file:
         return yaml.safe_load(file)
 
-
-
 def format_currency(value):
-    """Formatage des montants en £"""
     return f"£{value:,.2f}"
 
 def safe_qcut(series, q, labels):
-    """qcut sécurisé"""
+    """pd.qcut échoue si les valeurs sont trop groupées; duplicates='drop' évite ça."""
     try:
         return pd.qcut(series, q, labels=labels, duplicates='drop')
     except ValueError:

@@ -1,6 +1,5 @@
 """
-Application Streamlit - Tableau de Bord Segmentation Client
-Dashboard business pour stakeholders et managers
+Tableau de bord de segmentation client.
 """
 import streamlit as st
 import pandas as pd
@@ -18,7 +17,6 @@ from src.metrics import (
     get_segment_actions
 )
 
-# Configuration
 st.set_page_config(
     page_title="Segmentation Client",
     page_icon="chart_with_upwards_trend",
@@ -26,7 +24,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# CSS professionnel
 st.markdown("""
 <style>
     /* Header */
@@ -143,78 +140,69 @@ st.markdown("""
     .priority-moyenne { color: #4361ee; font-weight: 500; }
     .priority-basse { color: #6c757d; }
     
-    /* ========== MOBILE RESPONSIVE STYLES ========== */
     @media (max-width: 768px) {
-        /* Smaller header on mobile */
         .main-header {
             font-size: 1.4rem;
             padding-bottom: 0.3rem;
             margin-bottom: 1rem;
         }
-        
+
         .section-header {
             font-size: 1rem;
             margin: 0.8rem 0 0.5rem 0;
         }
-        
-        /* Smaller KPI cards */
+
         [data-testid="stMetric"] {
             padding: 0.5rem;
             border-radius: 8px;
         }
-        
+
         [data-testid="stMetric"] label {
             font-size: 0.7rem !important;
         }
-        
+
         [data-testid="stMetric"] [data-testid="stMetricValue"] {
             font-size: 1.1rem !important;
         }
-        
-        /* Tabs - horizontal scroll on mobile */
+
         .stTabs [data-baseweb="tab-list"] {
             overflow-x: auto;
             flex-wrap: nowrap;
             -webkit-overflow-scrolling: touch;
             padding: 0.3rem;
         }
-        
+
         .stTabs [data-baseweb="tab"] {
             padding: 0.5rem 0.8rem;
             font-size: 0.85rem;
             white-space: nowrap;
-            min-height: 44px; /* Touch-friendly */
+            min-height: 44px; /* touch target minimum */
         }
-        
-        /* Alert cards - smaller padding */
+
         .alert-card {
             padding: 0.7rem;
             font-size: 0.9rem;
         }
-        
-        /* Insight box - smaller */
+
         .insight-box {
             padding: 0.7rem;
             font-size: 0.9rem;
         }
-        
-        /* Tables - allow horizontal scroll */
+
         .stDataFrame {
             overflow-x: auto !important;
         }
-        
-        /* Reduce padding in main container */
+
         .block-container {
             padding: 1rem 0.5rem !important;
         }
-        
-        /* Hide sidebar by default on mobile */
+
         [data-testid="stSidebar"] {
             min-width: 0 !important;
         }
     }
-    
-    /* Extra small devices (phones in portrait) */
+
+    /* phones in portrait */
     @media (max-width: 480px) {
         .main-header {
             font-size: 1.2rem;
@@ -232,34 +220,26 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Header
 st.markdown('<p class="main-header">Tableau de Bord Segmentation Client</p>', unsafe_allow_html=True)
 
-# Chargement des données (pré-calculées ou calcul à la volée)
 @st.cache_data
 def load_app_data():
-    """
-    Chargement des données pré-calculées pour un démarrage rapide.
-    Fallback sur calcul complet si les fichiers n'existent pas.
-    """
+    """Charge les fichiers pré-calculés; les recalcule s'ils sont absents."""
     import os
     import pickle
-    
+
     processed_dir = os.path.join(os.path.dirname(__file__), 'data', 'processed')
     transactions_path = os.path.join(processed_dir, 'transactions.csv')
     rfm_path = os.path.join(processed_dir, 'rfm_segments.csv')
     rules_path = os.path.join(processed_dir, 'association_rules.pkl')
-    
-    # Vérifier si les fichiers pré-calculés existent
+
     if all(os.path.exists(p) for p in [transactions_path, rfm_path, rules_path]):
-        # Chargement rapide des données pré-calculées
         df = pd.read_csv(transactions_path, parse_dates=['InvoiceDate'])
         rfm = pd.read_csv(rfm_path, index_col='CustomerID')
         with open(rules_path, 'rb') as f:
             rules = pickle.load(f)
         return df, rfm, rules
-    
-    # Fallback: calcul complet (première exécution ou données manquantes)
+
     from src.data_preprocessing import load_and_clean_data
     from src.rfm_analysis import calculate_rfm, score_rfm, map_rfm_to_segment
     from src.basket_analysis import perform_basket_analysis
@@ -276,7 +256,6 @@ def load_app_data():
 
 df, rfm, rules = load_app_data()
 
-# Onglets principaux
 tabs = st.tabs([
     'Synthese Executive',
     'Performance Segments', 
@@ -284,12 +263,10 @@ tabs = st.tabs([
     'Client 360'
 ])
 
-# ========== ONGLET 1: SYNTHESE EXECUTIVE ==========
 with tabs[0]:
-    # KPIs globaux
     global_metrics = compute_global_metrics(df)
     insights = compute_business_insights(df, rfm)
-    
+
     col1, col2, col3, col4 = st.columns(4)
     with col1:
         st.metric("Chiffre d'Affaires", f"£{global_metrics['ca_total']:,.0f}")
@@ -301,14 +278,12 @@ with tabs[0]:
         st.metric("Valeur Client Moyenne", f"£{insights['valeur_client_moyenne']:,.0f}")
     
     st.markdown("---")
-    
-    # Alertes et insights
+
     col_left, col_right = st.columns([1, 1])
-    
+
     with col_left:
         st.markdown('<p class="section-header">Alertes Business</p>', unsafe_allow_html=True)
-        
-        # Clients à risque
+
         if insights['nb_clients_risque'] > 0:
             st.markdown(f"""
             <div class="alert-card alert-critical">
@@ -317,7 +292,6 @@ with tabs[0]:
             </div>
             """, unsafe_allow_html=True)
         
-        # Opportunités
         if insights['nb_opportunites'] > 0:
             st.markdown(f"""
             <div class="alert-card alert-success">
@@ -326,7 +300,6 @@ with tabs[0]:
             </div>
             """, unsafe_allow_html=True)
         
-        # Taux rétention
         if insights['taux_retention'] < 50:
             st.markdown(f"""
             <div class="alert-card alert-warning">
@@ -344,8 +317,7 @@ with tabs[0]:
     
     with col_right:
         st.markdown('<p class="section-header">Indicateurs Cles</p>', unsafe_allow_html=True)
-        
-        # Concentration CA
+
         st.markdown(f"""
         <div class="insight-box">
             <div class="insight-title">Concentration du CA (Regle 80/20)</div>
@@ -353,7 +325,6 @@ with tabs[0]:
         </div>
         """, unsafe_allow_html=True)
         
-        # Top segment
         st.markdown(f"""
         <div class="insight-box">
             <div class="insight-title">Segment Leader</div>
@@ -362,8 +333,7 @@ with tabs[0]:
         """, unsafe_allow_html=True)
     
     st.markdown("---")
-    
-    # Graphiques
+
     col_chart1, col_chart2 = st.columns([1, 1])
     
     with col_chart1:
@@ -410,7 +380,6 @@ with tabs[0]:
         )
         st.plotly_chart(fig_comparison, use_container_width=True)
 
-# ========== ONGLET 2: PERFORMANCE SEGMENTS ==========
 with tabs[1]:
     st.markdown('<p class="section-header">Selection du Segment</p>', unsafe_allow_html=True)
     
@@ -457,7 +426,6 @@ with tabs[1]:
             })
             st.dataframe(profile_df, use_container_width=True, hide_index=True)
             
-            # Distribution RFM
             fig_rfm = go.Figure()
             fig_rfm.add_trace(go.Scatterpolar(
                 r=[profile['Récence']/segment_data['Récence'].max()*100, 
@@ -484,7 +452,6 @@ with tabs[1]:
                 top_df['CA'] = top_df['CA'].apply(lambda x: f"£{x:,.0f}")
                 st.dataframe(top_df, use_container_width=True, hide_index=True)
             
-            # Actions recommandées
             actions = get_segment_actions(selected_segment)
             st.markdown('<p class="section-header">Actions Recommandees</p>', unsafe_allow_html=True)
             priority_class = f"priority-{actions['priorite'].lower()}"
@@ -496,11 +463,9 @@ with tabs[1]:
             </div>
             """, unsafe_allow_html=True)
 
-# ========== ONGLET 3: ACTIONS PRIORITAIRES ==========
 with tabs[2]:
     st.markdown('<p class="section-header">Matrice des Actions par Segment</p>', unsafe_allow_html=True)
-    
-    # Tableau des actions
+
     segments_metrics = get_all_segments_metrics(df, rfm)
     actions_data = []
     for segment in segments_metrics['Segment']:
@@ -516,8 +481,7 @@ with tabs[2]:
         })
     
     actions_df = pd.DataFrame(actions_data)
-    
-    # Tri par priorité
+
     priority_order = {'Critique': 0, 'Haute': 1, 'Moyenne': 2, 'Basse': 3}
     actions_df['_sort'] = actions_df['Priorité'].map(priority_order)
     actions_df = actions_df.sort_values('_sort').drop('_sort', axis=1)
@@ -525,8 +489,7 @@ with tabs[2]:
     st.dataframe(actions_df, use_container_width=True, hide_index=True)
     
     st.markdown("---")
-    
-    # Focus clients à risque
+
     st.markdown('<p class="section-header">Clients Haute Valeur a Risque</p>', unsafe_allow_html=True)
     
     high_value = rfm['Montant'].quantile(0.75)
@@ -549,7 +512,6 @@ with tabs[2]:
     else:
         st.info("Aucun client haute valeur identifié comme à risque")
 
-# ========== ONGLET 4: CLIENT 360 ==========
 with tabs[3]:
     st.markdown('<p class="section-header">Selection du Client</p>', unsafe_allow_html=True)
     
@@ -601,7 +563,6 @@ with tabs[3]:
             else:
                 st.info("Aucune recommandation disponible")
             
-            # Action pour ce client
             actions = get_segment_actions(customer_segment)
             st.markdown('<p class="section-header">Action Recommandee</p>', unsafe_allow_html=True)
             st.markdown(f"""

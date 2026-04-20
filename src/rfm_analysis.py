@@ -1,49 +1,47 @@
 """
-Module d'analyse RFM
-Calcul des scores et segmentation des clients
+Calcul RFM et segmentation des clients.
 """
 import pandas as pd
 from datetime import timedelta
 from src.utils import load_config
 
 def calculate_rfm(df, snapshot_date=None):
-    """Calcul des métriques RFM"""
+    """Calcule récence, fréquence et montant par client."""
     config = load_config()
     if snapshot_date is None:
         snapshot_date = df['InvoiceDate'].max() + timedelta(days=config['rfm']['snapshot_days'])
-    
+
     rfm = df.groupby('CustomerID').agg({
         'InvoiceDate': lambda x: (snapshot_date - x.max()).days,
         'InvoiceNo': 'nunique',
         'TotalPrice': 'sum'
     }).rename(columns={
         'InvoiceDate': 'Récence',
-        'InvoiceNo': 'Fréquence', 
+        'InvoiceNo': 'Fréquence',
         'TotalPrice': 'Montant'
     })
     return rfm
 
 def score_rfm(rfm):
-    """Calcul des scores RFM (1-5)"""
+    """Attribue un score 1-5 à chaque dimension RFM."""
     config = load_config()
-    
-    # Score Récence (inversé)
-    rfm['R_score'] = pd.qcut(rfm['Récence'], config['rfm']['recency_quantiles'], 
+
+    # Récence : score inversé — un client récent obtient le score le plus élevé
+    rfm['R_score'] = pd.qcut(rfm['Récence'], config['rfm']['recency_quantiles'],
                            labels=list(range(config['rfm']['recency_quantiles'], 0, -1)))
-    
-    # Scores Fréquence et Montant
-    rfm['F_score'] = pd.qcut(rfm['Fréquence'].rank(method='first'), 
-                           config['rfm']['frequency_quantiles'], 
+
+    rfm['F_score'] = pd.qcut(rfm['Fréquence'].rank(method='first'),
+                           config['rfm']['frequency_quantiles'],
                            labels=list(range(1, config['rfm']['frequency_quantiles'] + 1)))
-    rfm['M_score'] = pd.qcut(rfm['Montant'], config['rfm']['monetary_quantiles'], 
+    rfm['M_score'] = pd.qcut(rfm['Montant'], config['rfm']['monetary_quantiles'],
                            labels=list(range(1, config['rfm']['monetary_quantiles'] + 1)))
-    
-    rfm['RFM_score'] = (rfm['R_score'].astype(str) + rfm['F_score'].astype(str) + 
+
+    rfm['RFM_score'] = (rfm['R_score'].astype(str) + rfm['F_score'].astype(str) +
                        rfm['M_score'].astype(str))
     return rfm
 
 def map_rfm_to_segment(r_score, f_score, m_score):
-    """Mapping des scores RFM vers segments"""
+    """Traduit les scores R/F/M en segment client."""
     if r_score >= 4 and f_score >= 4 and m_score >= 4:
         return 'Champions'
     elif r_score >= 2 and f_score >= 3 and m_score >= 3:
@@ -60,7 +58,7 @@ def map_rfm_to_segment(r_score, f_score, m_score):
         return 'Autre'
 
 def compute_segment_evolution(df):
-    """Évolution des segments dans le temps"""
+    """Calcule la distribution des segments par trimestre."""
     quarters = pd.date_range(df['InvoiceDate'].min(), df['InvoiceDate'].max(), freq='Q')
     segments_dict = {}
     

@@ -4,6 +4,19 @@ Un grossiste en cadeaux a 4 320 clients, et 22 % d'entre eux font 67 % de ses ve
 
 **[Tester la démo](https://customer-segmentation-project-591h.onrender.com/)** (le premier chargement peut prendre une minute si l'application est en veille ; [adresse de secours](https://segmentation-client.streamlit.app/))
 
+## Ce que montre l'application
+
+| Page | Question |
+| --- | --- |
+| Vue d'ensemble | Qui fait les ventes, et que faire avec chaque segment ? |
+| À relancer | Quels clients réguliers sont en retard sur leur propre rythme d'achat ? |
+| Segments | Que devient un segment trois mois plus tard, et qu'achète-t-il de particulier ? |
+| Activité | Quand vend-on, à combien de clients, et combien reviennent ? |
+| Un client | Quand commande-t-il, et que lui proposer ? |
+| Fiabilité | Les segments et les conseils se vérifient-ils ensuite ? |
+
+Les listes de clients se téléchargent en CSV.
+
 ## Résultats
 
 Test : on arrête les données au 10 septembre 2011, on calcule les segments, puis on regarde ce que les clients ont fait pendant les 90 jours suivants.
@@ -54,6 +67,7 @@ pytest
 | `app.py` | interface Streamlit |
 | `src/data.py` | téléchargement et nettoyage |
 | `src/segments.py` | notes et règles des segments |
+| `src/analytics.py` | mois, fidélité, rythme d'achat, passages entre segments |
 | `src/recommend.py` | recommandations |
 | `src/evaluate.py` | test sur les 90 jours suivants |
 

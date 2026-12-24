@@ -1,14 +1,19 @@
 [theme]
 base = "light"
-primaryColor = "#8A1C1C"
-backgroundColor = "#FAF8F5"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#111111"
-borderColor = "#D8D3CA"
-baseRadius = "none"
-showWidgetBorder = true
-font = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap"
-headingFont = "Playfair Display:https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap"
+primaryColor = "#12613F"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F4EC"
+textColor = "#17231C"
+borderColor = "#D9DFD3"
+baseRadius = "small"
+font = "Red Hat Text:https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;700&display=swap"
+headingFont = "Red Hat Display:https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#0F4A31"
+secondaryBackgroundColor = "#1B6145"
+textColor = "#FFFFFF"
+borderColor = "#1B6145"
 
 [client]
 toolbarMode = "viewer"

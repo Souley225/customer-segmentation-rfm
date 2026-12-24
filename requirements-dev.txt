@@ -1,0 +1,6 @@
+# Préparation des données et tests
+-r requirements.txt
+mypy>=1.19
+openpyxl>=3.1
+pytest>=9.0
+ruff>=0.14

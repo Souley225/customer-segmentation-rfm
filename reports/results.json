@@ -1,0 +1,40 @@
+{
+  "cutoff": "2011-09-10",
+  "segments": [
+    {
+      "segment": "Champions",
+      "customers": 784,
+      "returned": 0.862,
+      "spent": 2158.251
+    },
+    {
+      "segment": "Réguliers",
+      "customers": 655,
+      "returned": 0.664,
+      "spent": 542.06
+    },
+    {
+      "segment": "Petits acheteurs récents",
+      "customers": 577,
+      "returned": 0.468,
+      "spent": 333.144
+    },
+    {
+      "segment": "À ne pas perdre",
+      "customers": 123,
+      "returned": 0.65,
+      "spent": 647.231
+    },
+    {
+      "segment": "En sommeil",
+      "customers": 1221,
+      "returned": 0.371,
+      "spent": 202.636
+    }
+  ],
+  "recommendations": {
+    "customers": 1833,
+    "similar_customers": 0.45,
+    "best_sellers": 0.327
+  }
+}

@@ -1,133 +1,62 @@
-# Segmentation Client & Recommandation Produit
+# Segmentation client et recommandation de produits
 
-[![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white)](https://python.org)
-[![Streamlit](https://img.shields.io/badge/Streamlit-App-red?logo=streamlit&logoColor=white)](https://streamlit.io)
-[![Scikit-learn](https://img.shields.io/badge/Scikit--learn-ML-orange?logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+Un grossiste en cadeaux a 4 320 clients, et 22 % d'entre eux font 67 % de ses ventes. Ce projet répond à trois questions : qui sont ces clients, lesquels sont en train de partir, et que proposer à chacun.
 
-## 🚀 Application en Ligne
+**[Tester la démo](https://customer-segmentation-project-591h.onrender.com/)** (le premier chargement peut prendre une minute si l'application est en veille ; [adresse de secours](https://segmentation-client.streamlit.app/))
 
-| Déploiement | Lien | Description |
-|-------------|------|-------------|
-| **Principal** | [customer-segmentation-project-591h.onrender.com](https://customer-segmentation-project-591h.onrender.com/) | Hébergé sur Render |
-| **Backup** | [segmentation-client.streamlit.app](https://segmentation-client.streamlit.app/) | Hébergé sur Streamlit Cloud |
+## Résultats
 
-> **Note:** Render offre 750 heures gratuites par mois. Si l'application principale est indisponible (quota épuisé), utilisez le lien de backup Streamlit Cloud qui reste toujours accessible.
+Test : on arrête les données au 10 septembre 2011, on calcule les segments, puis on regarde ce que les clients ont fait pendant les 90 jours suivants.
 
-[![Guide](https://img.shields.io/badge/Documentation-Guide_Utilisateur-purple?logo=bookstack&logoColor=white)](GUIDE_UTILISATEUR.md)
+| Segment | Clients | Revenus dans les 90 jours | Dépense moyenne ensuite |
+| --- | --- | --- | --- |
+| Champions | 784 | 86 % | 2 158 £ |
+| Réguliers | 655 | 66 % | 542 £ |
+| Petits acheteurs récents | 577 | 47 % | 333 £ |
+| À ne pas perdre | 123 | 65 % | 647 £ |
+| En sommeil | 1 221 | 37 % | 203 £ |
 
----
+Les clients « à ne pas perdre » dépensent ensuite trois fois plus que les clients « en sommeil », alors que les deux groupes sont absents depuis longtemps. Les relancer en premier a donc du sens.
 
-## Contexte Business
+Pour les recommandations, 45 % des clients revenus ont acheté au moins un des 10 produits conseillés, contre 33 % si on conseille simplement les meilleures ventes. Seuls comptent les produits qu'ils n'avaient jamais achetés.
 
-Solution d'analytics retail transformant les donnees transactionnelles en insights clients actionnables via segmentation automatisee et recommandations intelligentes.
+## Méthode
 
-**Valeur Business:**
-- Identification de la valeur client via scoring RFM
-- Detection des clients a risque et opportunites de croissance
-- Recommandations cross-sell par analyse de panier
-- Actions prioritaires par segment
+1. **Nettoyage.** Les commandes annulées sont retirées avec leur annulation. Sans cela, le produit le plus vendu serait une commande de 168 470 £ annulée douze minutes plus tard, et son acheteur serait classé parmi les meilleurs clients. Les frais de port et les remises ne sont pas comptés comme des produits.
+2. **Segments.** Chaque client reçoit une note de 1 à 5 pour sa récence, sa fréquence et son montant d'achats (méthode RFM). Cinq règles simples, dans `src/segments.py`, donnent un segment à tous les clients.
+3. **Recommandations.** Deux produits se ressemblent s'ils sont achetés par les mêmes clients. On conseille les produits les plus proches de l'historique du client, avec l'achat qui explique chaque conseil.
 
----
+### Limites
 
-## Fonctionnalites du Dashboard
+- Une seule année de données : on ne sépare pas un client perdu d'un client qui n'achète que pour Noël.
+- Beaucoup de clients sont des revendeurs. Leurs habitudes ne ressemblent pas à celles de particuliers.
 
-| Onglet | Description |
-|--------|-------------|
-| **Synthese Executive** | KPIs globaux, alertes business, concentration 80/20 |
-| **Performance Segments** | Profil RFM, radar chart, actions recommandees |
-| **Actions Prioritaires** | Matrice d'actions, clients haute valeur a risque |
-| **Client 360** | Vue individuelle, historique, recommandations produit |
+## Lancer le projet
 
----
-
-## Approche Technique
-
-| Composant | Methode | Output |
-|-----------|---------|--------|
-| **Segmentation** | Analyse RFM (Recence, Frequence, Montant) | 6 segments clients |
-| **Regles d'Association** | Algorithme Apriori | Affinites produits avec lift |
-| **Recommandations** | Hybride (Association + Segment) | Top-N suggestions personnalisees |
-
----
-
-## Stack Technique
-
-| Couche | Technologie |
-|--------|-------------|
-| Frontend | Streamlit |
-| Traitement Donnees | Pandas |
-| ML/Analytics | Scikit-learn, MLxtend (Apriori) |
-| Visualisation | Plotly |
-| Deploiement | Render |
-
----
-
-## Structure du Projet
-
-```
-customer_segmentation_project/
-├── app.py                      # Application Streamlit
-├── scripts/
-│   └── precompute.py           # Pre-calcul des donnees
-├── src/
-│   ├── data_preprocessing.py
-│   ├── rfm_analysis.py
-│   ├── basket_analysis.py
-│   ├── recommendations.py
-│   ├── metrics.py
-│   └── visualization.py
-├── data/
-│   └── processed/              # Donnees pre-calculees
-├── config/
-│   └── config.yaml
-├── requirements.txt
-└── render.yaml
-```
-
----
-
-## Installation et Deploiement
-
-### Installation Locale
+Python 3.11 ou plus. Les ventes nettoyées sont dans le dépôt, l'application démarre donc directement :
 
 ```bash
-git clone https://github.com/Souley225/customer_segmentation_project.git
-cd customer_segmentation_project
-python -m venv .venv && .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-### Workflow de Deploiement
-
-```bash
-# 1. Pre-calculer les donnees (execution locale)
-python scripts/precompute.py
-
-# 2. Commiter les fichiers pre-calcules
-git add data/processed/
-git commit -m "Mise a jour donnees pre-calculees"
-
-# 3. Deployer
-git push
-```
-
-Le pre-calcul reduit le temps de demarrage de ~60s a ~2s.
-
-### Lancement Local
-
-```bash
 streamlit run app.py
 ```
 
----
+Pour tout recalculer :
 
-## Source de Donnees
+```bash
+pip install -r requirements-dev.txt
+python -m src.data        # télécharge et nettoie les ventes (environ 2 minutes)
+python -m src.evaluate    # refait le test sur 90 jours
+pytest
+```
 
-UCI Machine Learning Repository — [Online Retail Dataset](https://archive.ics.uci.edu/ml/machine-learning-databases/00352/Online%20Retail.xlsx)
+| Fichier | Rôle |
+| --- | --- |
+| `app.py` | interface Streamlit |
+| `src/data.py` | téléchargement et nettoyage |
+| `src/segments.py` | notes et règles des segments |
+| `src/recommend.py` | recommandations |
+| `src/evaluate.py` | test sur les 90 jours suivants |
 
----
+## Données et licence
 
-## Licence
-
-MIT
+Chen, D. (2015), [Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail), UCI Machine Learning Repository, licence CC BY 4.0. Le fichier `data/sales.parquet` en est une version nettoyée. Le code est sous licence [MIT](LICENSE).

@@ -2,7 +2,7 @@
 
 Un grossiste en cadeaux a 4 320 clients, et 22 % d'entre eux font 67 % de ses ventes. Ce projet répond à trois questions : qui sont ces clients, lesquels sont en train de partir, et que proposer à chacun.
 
-**[Tester la démo](https://customer-segmentation-project-591h.onrender.com/)** (le premier chargement peut prendre une minute si l'application est en veille ; [adresse de secours](https://segmentation-client.streamlit.app/))
+**[Tester la démo](https://segmentation-client.streamlit.app/)** (le premier chargement peut prendre une minute ou deux si l'application est en veille)
 
 ## Ce que montre l'application
 

@@ -42,14 +42,14 @@ h1 {{font-size:clamp(2rem,4.8vw,3.2rem)!important; font-weight:900!important;
 h2 {{font-size:1.5rem!important; padding-top:2.2rem!important}}
 .facts {{display:flex; flex-wrap:wrap; gap:.8rem 3rem; border-top:6px solid {INK};
   padding-top:.8rem}}
-.facts b {{font:900 1.7rem/1.15 'Red Hat Display'; display:block}}
+.facts b {{font:900 1.7rem/1.15 'Red Hat Display',sans-serif; display:block}}
 .facts span {{color:{MUTED}; font-size:.95rem; display:block; max-width:14rem}}
 .catalogue {{border-bottom:1px solid {RULE}}}
 .entry {{display:grid; grid-template-columns:14px 1.5fr repeat(3,.75fr) 1.9fr; gap:0 1.1rem;
   align-items:center; border-top:1px solid {RULE}; padding:.75rem 0}}
 .entry i {{align-self:stretch; border-radius:2px}}
-.entry strong {{font:700 1.12rem/1.2 'Red Hat Display'}}
-.entry b {{font:900 1.35rem/1.1 'Red Hat Display'; display:block}}
+.entry strong {{font:700 1.12rem/1.2 'Red Hat Display',sans-serif}}
+.entry b {{font:900 1.35rem/1.1 'Red Hat Display',sans-serif; display:block}}
 .entry small {{color:{MUTED}; font-size:.84rem; line-height:1.25; display:block}}
 @media (max-width:700px) {{
   .entry {{grid-template-columns:10px repeat(3,1fr); gap:.35rem .8rem}}
@@ -137,7 +137,7 @@ def show(fig: go.Figure, height: int, **layout: Any) -> None:
     fig.update_layout(
         height=height,
         margin={"l": 0, "r": 10, "t": 10, "b": 0},
-        font={"family": "Red Hat Text", "size": 14, "color": INK},
+        font={"family": "Red Hat Text, sans-serif", "size": 14, "color": INK},
         separators=",\u202f",
         dragmode=False,
         showlegend=False,
